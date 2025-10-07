@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Simulación de Evacuación del Titanic</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #eef4f7;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #003366;
+    }
+    .resultados {
+      white-space: pre-wrap;
+      background-color: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-top: 20px;
+      font-family: monospace;
+    }
+    button {
+      background-color: #0077cc;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #005fa3;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🛳️ Simulación de Evacuación del Titanic</h1>
+  <button onclick="ejecutarSimulacion()">Iniciar Simulación</button>
+
+  <div class="resultados" id="salida"></div>
+
+  <script>
+    // 🧍 Clase Pasajero
+    class Pasajero {
+      constructor(nombre, edad, genero, tipoBoleto) {
+        this.nombre = nombre;
+        this.edad = edad;
+        this.genero = genero;
+        this.tipoBoleto = tipoBoleto;
+      }
+
+      mostrarInformacion() {
+        return `${this.nombre}, Edad: ${this.edad}, Género: ${this.genero}, Boleto: ${this.tipoBoleto}`;
+      }
+    }
+
+    // 🛶 Clase BoteRescate
+    class BoteRescate {
+      constructor(capacidad) {
+        this.capacidad = capacidad;
+        this.ocupantes = [];
+      }
+
+      agregarPasajero(pasajero) {
+        if (this.ocupantes.length < this.capacidad) {
+          this.ocupantes.push(pasajero);
+          return true;
+        }
+        return false;
+      }
+
+      mostrarOcupantes() {
+        if (this.ocupantes.length === 0) {
+          return 'Este bote está vacío.';
+        }
+        return this.ocupantes.map(p => p.mostrarInformacion()).join('\n');
+      }
+    }
+
+    // 🚨 Algoritmo de evacuación
+    function evacuacion(pasajeros, botes) {
+      // Ordenar: mujeres primero, luego por edad
+      pasajeros.sort((a, b) => {
+        if (a.genero === b.genero) {
+          return a.edad - b.edad;
+        }
+        return a.genero === 'Femenino' ? -1 : 1;
+      });
+
+      const pasajerosNoAsignados = [];
+
+      for (let pasajero of pasajeros) {
+        let asignado = false;
+        for (let bote of botes) {
+          if (bote.agregarPasajero(pasajero)) {
+            asignado = true;
+            break;
+          }
+        }
+        if (!asignado) {
+          pasajerosNoAsignados.push(pasajero);
+        }
+      }
+
+      let resultado = '=== Ocupantes de cada bote ===\n';
+      botes.forEach((bote, index) => {
+        resultado += `\n🛶 Bote ${index + 1} (Capacidad: ${bote.capacidad}):\n`;
+        resultado += bote.mostrarOcupantes() + '\n';
+      });
+
+      resultado += '\n=== Pasajeros que no lograron subir a un bote ===\n';
+      if (pasajerosNoAsignados.length === 0) {
+        resultado += '✅ Todos los pasajeros fueron evacuados.\n';
+      } else {
+        pasajerosNoAsignados.forEach(p => {
+          resultado += p.mostrarInformacion() + '\n';
+        });
+      }
+
+      return resultado;
+    }
+
+    // 🧪 Ejecutar simulación
+    function ejecutarSimulacion() {
+      const pasajeros = [
+        new Pasajero('Alice', 30, 'Femenino', '1ra Clase'),
+        new Pasajero('Bob', 22, 'Masculino', '3ra Clase'),
+        new Pasajero('Charlie', 40, 'Masculino', '2da Clase'),
+        new Pasajero('Diana', 28, 'Femenino', '1ra Clase'),
+        new Pasajero('Eve', 18, 'Femenino', '3ra Clase'),
+        new Pasajero('Frank', 35, 'Masculino', '2da Clase'),
+        new Pasajero('Grace', 25, 'Femenino', '1ra Clase'),
+        new Pasajero('Henry', 55, 'Masculino', '3ra Clase'),
+        new Pasajero('Ivy', 50, 'Femenino', '2da Clase'),
+        new Pasajero('Jack', 60, 'Masculino', '3ra Clase')
+      ];
+
+      const botes = [
+        new BoteRescate(3),
+        new BoteRescate(4),
+        new BoteRescate(2)
+      ];
+
+      const salida = evacuacion(pasajeros, botes);
+      document.getElementById('salida').textContent = salida;
+    }
+  </script>
+
+</body>
+</html>
